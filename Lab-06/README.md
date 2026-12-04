@@ -1,5 +1,7 @@
 # Лабораторная работа №6. Масштабирование и балансировка нагрузки
 
+[Копия в репозитории приложения](https://github.com/cloudstudent-cloud/timecapsule/blob/main/docs/lab6/README.md)
+
 **Студент:** Мартынюк Петр\
 **Группа:** IA2404\
 **Специальность:** Informatică aplicată\
