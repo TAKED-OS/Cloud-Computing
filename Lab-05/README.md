@@ -1,5 +1,7 @@
 # Лабораторная работа №5. Amazon RDS for PostgreSQL
 
+[Копия в репозитории приложения](https://github.com/cloudstudent-cloud/timecapsule/blob/main/docs/lab5/README.md)
+
 **Студент:** Мартынюк Петр\
 **Группа:** IA2404\
 **Специальность:** Informatică aplicată\
