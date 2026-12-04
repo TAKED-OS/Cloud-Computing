@@ -1,5 +1,7 @@
 # Лабораторная работа №4. Amazon S3
 
+[Копия в репозитории приложения](https://github.com/cloudstudent-cloud/timecapsule/blob/main/docs/lab4/README.md)
+
 **Студент:** Мартынюк Петр  
 **Группа:** IA2404  
 **Специальность:** Informatică aplicată  
