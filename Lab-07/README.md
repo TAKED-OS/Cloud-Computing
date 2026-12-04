@@ -1,5 +1,7 @@
 # Лабораторная работа №7. Бессерверные вычисления и события
 
+[Копия в репозитории приложения](https://github.com/cloudstudent-cloud/timecapsule/blob/main/docs/lab7/README.md)
+
 **Студент:** Мартынюк Петр  
 **Группа:** IA2404  
 **Специальность:** Informatică aplicată  
