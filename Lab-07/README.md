@@ -100,6 +100,8 @@ PHP публиковал `capsule.sealed` в SNS. Подписанная оче�
 - Служба Lambda опрашивает SQS через привязку источника событий. Служба также отправляет результат асинхронного вызова в настроенное назначение SNS. Для этих действий коду внутри VPC не нужен выход в интернет. Самому обработчику нужен сетевой доступ к PostgreSQL.
 - В ЛР2 приложение выполняло работу на EC2. Здесь AWS управляет доставкой и запуском обработчиков. Код приложения по-прежнему отвечает за публикацию события, обработку дублей, запись в БД и восстановление после ошибок.
 
+[Форматы событий](docs/events.md)
+
 [Журнал до исправления](advanced-evidence/cloudwatch-before-redrive.log) · [Журнал после исправления](advanced-evidence/cloudwatch-after-redrive.log) · [Архитектура](advanced-evidence/architecture.md) · [ADR-0006](advanced-evidence/ADR-0006.md) · [Код издателя](advanced-evidence/publish.php) · [Mailer](advanced-evidence/mailer.py) · [Opener](advanced-evidence/opener.py)
 
 ## Вывод
