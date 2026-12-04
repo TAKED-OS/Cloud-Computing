@@ -73,6 +73,8 @@ AWS API подтвердил активную подписку и её поли�
 
 ## Advanced
 
+Репозитории функций: [timecapsule-mailer](https://github.com/cloudstudent-cloud/timecapsule-mailer) и [timecapsule-opener](https://github.com/cloudstudent-cloud/timecapsule-opener).
+
 ### Запечатывание и уведомление
 
 PHP публиковал `capsule.sealed` в SNS. Подписанная очередь SQS передавала сообщение Lambda. Lambda подключалась по TLS к изолированной PostgreSQL на EC2 и создавала уведомление. Один и тот же идентификатор события обработан дважды, в базе осталось одно уведомление.
