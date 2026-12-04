@@ -1,5 +1,7 @@
 # Лабораторная работа №2. Amazon EC2
 
+[Копия в репозитории приложения](https://github.com/cloudstudent-cloud/timecapsule/blob/main/README.md)
+
 **ФИО:** Мартынюк Петр\
 **Группа:** IA2404\
 **Специальность:** Informatică aplicată\
