@@ -336,6 +336,43 @@ flowchart LR
 
 Учебные EC2 остановлены, временный IPv4 освобождён. Бакет и роль EC2 оставлены для защиты и следующих работ.
 
+### Политика приложения и проверка прав
+
+После проверки убрал `ListBucket`. Ниже итоговая политика приложения, ограниченная объектами в `uploads/`.
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Resource": "arn:aws:s3:::timecapsule-lab4-advanced-0da6faa6/uploads/*",
+      "Effect": "Allow",
+      "Sid": "UseUploadsObjects",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ]
+    }
+  ]
+}
+```
+
+Таблица составлена по сохранённому выводу тестовой роли до удаления `ListBucket`. Ненулевой код в этих проверках сопровождался отказом в доступе.
+
+| Проверка | Ожидание | Код AWS CLI |
+| --- | --- | ---: |
+| `put-upload` | Разрешение | 0 |
+| `list-upload` | Разрешение | 0 |
+| `list-root` | Отказ | 254 |
+| `get-photo` | Разрешение | 0 |
+| `list-backups` | Отказ | 254 |
+| `put-backups` | Отказ | 1 |
+| `list-versions` | Отказ | 254 |
+| `delete-version` | Отказ | 254 |
+| `delete-current` | Разрешение | 0 |
+| `insecure` | Отказ | 254 |
+
 [ADR-0003](advanced-evidence/ADR-0003.md)
 
 ## Вывод
