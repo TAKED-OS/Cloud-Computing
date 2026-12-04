@@ -1,0 +1,20 @@
+[
+  {
+    "mode": "Синхронная обработка",
+    "status": 302,
+    "path": "/capsules/7",
+    "elapsedMilliseconds": 3258
+  },
+  {
+    "mode": "Публикация в SNS",
+    "status": 302,
+    "path": "/capsules/8",
+    "elapsedMilliseconds": 634
+  },
+  {
+    "mode": "Публикация в SNS",
+    "status": 302,
+    "path": "/capsules/9",
+    "elapsedMilliseconds": 258
+  }
+]
