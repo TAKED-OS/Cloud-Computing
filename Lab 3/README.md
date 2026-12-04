@@ -1,5 +1,7 @@
 # Лабораторная работа №3 — Облачные сети. Amazon VPC
 
+[Копия в репозитории приложения](https://github.com/cloudstudent-cloud/timecapsule/blob/main/docs/lab3/README.md)
+
 **Студент:** Мартынюк Петр\
 **Группа:** IA2404\
 **Специальность:** Informatică aplicată (Прикладная информатика)\
