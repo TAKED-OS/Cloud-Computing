@@ -395,6 +395,21 @@ flowchart LR
 | `delete-current` | Разрешение | 0 |
 | `insecure` | Отказ | 254 |
 
+### Проверка роли и синхронизация
+
+`aws sts get-caller-identity` вернул ARN временной тестовой роли `arn:aws:sts::[скрыто]:assumed-role/lab4adv-0da6faa6-tester/lab4`. Номер AWS-аккаунта скрыт.
+
+Сохранил строки предварительной проверки и фактической загрузки:
+
+```text
+(dryrun) upload: storage/uploads/.gitkeep to s3://timecapsule-lab4-advanced-0da6faa6/uploads/.gitkeep
+(dryrun) upload: storage/uploads/lab3-note.txt to s3://timecapsule-lab4-advanced-0da6faa6/uploads/lab3-note.txt
+upload: storage/uploads/.gitkeep to s3://timecapsule-lab4-advanced-0da6faa6/uploads/.gitkeep
+upload: storage/uploads/lab3-note.txt to s3://timecapsule-lab4-advanced-0da6faa6/uploads/lab3-note.txt
+```
+
+Повторный `--dryrun` после загрузки не показал операций.
+
 ### Модуль хранения и проверка без локальной папки
 
 Модуль сохраняет файлы через `PutObject`, удаляет через `DeleteObject` и перенаправляет скачивание на подписанный `GetObject` со сроком пять минут. Сохранил исходник отдельным приложением к отчёту. [Исходник PHP](advanced-evidence/storage.php)
