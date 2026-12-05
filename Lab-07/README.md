@@ -97,6 +97,8 @@ PHP публиковал `capsule.sealed` в SNS. Подписанная оче�
 
 ![Письмо AWS SNS об открытии капсулы №11](images/sns-opening-email.png)
 
+![Событие создания минутного Scheduler в CloudTrail](images/minute-create-schedule-cloudtrail.png)
+
 Для сравнения записал два реальных запроса `POST /capsules` в Edge через SSH-туннель. Оба вернули HTTP 302. Вкладка Network Playwright Trace Viewer показывает около 3,1 с до включения SNS и 457 мс после. Это два отдельных замера учебного прогона.
 
 ![Network до публикации через SNS](images/network-before-sns.png)
