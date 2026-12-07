@@ -1,0 +1,17 @@
+rule artifact_is_private {
+    Resources.Artifact.Properties.PublicAccessBlockConfiguration {
+        BlockPublicAcls == true
+        BlockPublicPolicy == true
+        IgnorePublicAcls == true
+        RestrictPublicBuckets == true
+    }
+}
+
+rule runtime_uses_imdsv2 {
+    Resources.Launch.Properties.LaunchTemplateData.MetadataOptions.HttpTokens == 'required'
+}
+
+rule coursework_runs_one_instance {
+    Resources.ReleaseGroup.Properties.MaxSize == '1'
+    Resources.ReleaseGroup.Properties.DesiredCapacity == '1'
+}

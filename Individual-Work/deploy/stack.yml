@@ -1,0 +1,328 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Isolated TimeCapsule KMS coursework. Disposable synthetic data and one temporary instance per phase.
+Metadata:
+  AWSToolsMetrics:
+    AWSAgentToolkit: aws-cloudformation@3
+Parameters:
+  OperatorCidr:
+    Type: String
+    AllowedPattern: '[0-9.]+/32'
+  BaseImage:
+    Type: AWS::EC2::Image::Id
+  ReleaseImage:
+    Type: AWS::EC2::Image::Id
+  LabId:
+    Type: String
+    AllowedPattern: '[a-z0-9-]+'
+  OwnershipToken:
+    Type: String
+    AllowedPattern: '[a-f0-9]{32}'
+  Stage:
+    Type: String
+    Default: Prepare
+    AllowedValues: [Prepare, Build, Release]
+Conditions:
+  Build: !Equals [!Ref Stage, Build]
+  Release: !Equals [!Ref Stage, Release]
+Resources:
+  Network:
+    Type: AWS::EC2::VPC
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Isolate coursework from existing TimeCapsule deployments.
+        must: This VPC must be used only by this stack.
+    Properties:
+      CidrBlock: 10.247.82.0/24
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-vpc'}]
+  Gateway:
+    Type: AWS::EC2::InternetGateway
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Allow direct egress to package mirrors and the regional KMS API.
+        must: Do not attach to a shared VPC.
+    Properties:
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-igw'}]
+  Attach:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Connect only the isolated VPC to its internet gateway.
+        must: Both endpoints must belong to this stack.
+    Properties:
+      VpcId: !Ref Network
+      InternetGatewayId: !Ref Gateway
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Give the temporary EC2 public egress without a NAT gateway.
+        must: The app ingress must be limited by its security group.
+    Properties:
+      VpcId: !Ref Network
+      CidrBlock: 10.247.82.0/27
+      MapPublicIpOnLaunch: true
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-subnet'}]
+  Routes:
+    Type: AWS::EC2::RouteTable
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Scope routing changes to the coursework VPC.
+        must: Use only with PublicSubnet.
+    Properties:
+      VpcId: !Ref Network
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-routes'}]
+  DefaultRoute:
+    Type: AWS::EC2::Route
+    DependsOn: Attach
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Provide egress for the temporary instances.
+        must: Route only in this stack's route table.
+    Properties:
+      RouteTableId: !Ref Routes
+      DestinationCidrBlock: 0.0.0.0/0
+      GatewayId: !Ref Gateway
+  RouteAssociation:
+    Type: AWS::EC2::SubnetRouteTableAssociation
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Bind the dedicated subnet to its route table.
+        must: Both endpoints must belong to this stack.
+    Properties:
+      SubnetId: !Ref PublicSubnet
+      RouteTableId: !Ref Routes
+  Firewall:
+    Type: AWS::EC2::SecurityGroup
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Permit the synthetic demonstration from the operator's address.
+        must: Keep the sole ingress source a single operator IPv4.
+    Properties:
+      VpcId: !Ref Network
+      GroupDescription: Temporary coursework HTTP from one operator IPv4 address
+      SecurityGroupIngress:
+        - {IpProtocol: tcp, FromPort: 8080, ToPort: 8080, CidrIp: !Ref OperatorCidr}
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-sg'}]
+  Artifact:
+    Type: AWS::S3::Bucket
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Transfer the reviewed code artifact to the AMI builder.
+        must: Store only source and dependencies. Empty exact uploaded versions before stack deletion.
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: {SSEAlgorithm: AES256}
+      VersioningConfiguration: {Status: Enabled}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+  SecureArtifact:
+    Type: AWS::S3::BucketPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Enforce TLS for artifact transport.
+        must: Apply only to the stack artifact bucket.
+    Properties:
+      Bucket: !Ref Artifact
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: s3:*
+            Resource: [!GetAtt Artifact.Arn, !Sub '${Artifact.Arn}/*']
+            Condition:
+              Bool: {aws:SecureTransport: 'false'}
+  MessageKey:
+    Type: AWS::KMS::Key
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Protect synthetic capsule messages outside the PostgreSQL trust boundary.
+        must: Never use for real data. Stack deletion schedules deletion with a seven-day window.
+    Properties:
+      Description: TimeCapsule individual coursework synthetic messages only
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: EnableAccountIamDelegation
+            Principal: {AWS: !Sub 'arn:${AWS::Partition}:iam::${AWS::AccountId}:root'}
+            Effect: Allow
+            Action: 'kms:*'
+            Resource: '*'
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-key'}]
+  HostRole:
+    Type: AWS::IAM::Role
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Give disposable hosts temporary credentials via EC2.
+        must: Attach only to the coursework builder and release.
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - {Effect: Allow, Principal: {Service: ec2.amazonaws.com}, Action: 'sts:AssumeRole'}
+      ManagedPolicyArns:
+        - !Sub arn:${AWS::Partition}:iam::aws:policy/AmazonSSMManagedInstanceCore
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-role'}]
+      Policies:
+        - PolicyName: ReadBuildArtifact
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: !Sub '${Artifact.Arn}/timecapsule.tgz'
+  KmsPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Give the PHP app only symmetric operations on the dedicated key.
+        must: The policy name is specified by Moodle. Never replace an existing policy.
+    Properties:
+      ManagedPolicyName: timecapsule-dev-app-kms
+      Roles: [!Ref HostRole]
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action: [kms:Encrypt, kms:Decrypt]
+            Resource: !GetAtt MessageKey.Arn
+            Condition:
+              StringEquals:
+                kms:EncryptionContext:Purpose: timecapsule-message
+              'Null':
+                kms:EncryptionContext:CapsuleId: 'false'
+  HostProfile:
+    Type: AWS::IAM::InstanceProfile
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Deliver the stack EC2 role through IMDSv2.
+        must: Attach only the stack role.
+    Properties:
+      Roles: [!Ref HostRole]
+  Builder:
+    Type: AWS::EC2::Instance
+    Condition: Build
+    DependsOn: [DefaultRoute, RouteAssociation, KmsPolicy]
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Bake reviewed PHP code and packages into the release AMI.
+        must: Do not initialise PostgreSQL or store a user session in the image.
+    Properties:
+      InstanceType: t3.micro
+      ImageId: !Ref BaseImage
+      IamInstanceProfile: !Ref HostProfile
+      CreditSpecification: {CPUCredits: standard}
+      SubnetId: !Ref PublicSubnet
+      SecurityGroupIds: [!Ref Firewall]
+      BlockDeviceMappings:
+        - DeviceName: /dev/xvda
+          Ebs: {Encrypted: true, DeleteOnTermination: true, VolumeType: gp3, VolumeSize: 8}
+      Tags: [{Key: Name, Value: !Sub '${AWS::StackName}-builder'}]
+      PropagateTagsToVolumeOnCreation: true
+      UserData:
+        Fn::Base64: !Sub |
+          #!/bin/bash
+          set -euxo pipefail
+          dnf install -y php8.3-cli php8.3-pdo php8.3-pgsql php8.3-mbstring php8.3-xml postgresql16-server
+          install -d /opt/timecapsule
+          aws s3 cp --region '${AWS::Region}' 's3://${Artifact}/timecapsule.tgz' /tmp/timecapsule.tgz
+          tar -xzf /tmp/timecapsule.tgz -C /opt/timecapsule
+          rm /tmp/timecapsule.tgz
+          install -d -o ec2-user -g ec2-user /opt/timecapsule/storage/{uploads,sessions}
+          cat > /etc/timecapsule-demo.env <<'ENV'
+          AUTH_ENABLED=false
+          MAIL_DELAY_SECONDS=0
+          DB_HOST=/var/run/postgresql
+          DB_NAME=timecapsule
+          DB_USER=ec2-user
+          AWS_REGION=${AWS::Region}
+          CAPSULE_KMS_KEY_ARN=${MessageKey.Arn}
+          ENV
+          cat > /etc/systemd/system/timecapsule-demo.service <<'UNIT'
+          [Unit]
+          Description=TimeCapsule coursework
+          After=postgresql.service
+          Requires=postgresql.service
+          [Service]
+          Type=simple
+          User=ec2-user
+          WorkingDirectory=/opt/timecapsule
+          EnvironmentFile=/etc/timecapsule-demo.env
+          ExecStartPre=/usr/bin/php /opt/timecapsule/bin/init-db.php
+          ExecStart=/usr/bin/php -S 0.0.0.0:8080 -t /opt/timecapsule/public
+          Restart=on-failure
+          [Install]
+          WantedBy=multi-user.target
+          UNIT
+          systemctl daemon-reload
+          touch /var/lib/timecapsule-image-ready
+  Launch:
+    Type: AWS::EC2::LaunchTemplate
+    Condition: Release
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Launch the verified AMI with IMDSv2 and a fresh synthetic database.
+        must: Use only the image produced by the verified coursework builder.
+    Properties:
+      LaunchTemplateData:
+        ImageId: !Ref ReleaseImage
+        InstanceType: t3.micro
+        IamInstanceProfile: {Name: !Ref HostProfile}
+        SecurityGroupIds: [!Ref Firewall]
+        MetadataOptions: {HttpEndpoint: enabled, HttpTokens: required}
+        CreditSpecification: {CpuCredits: standard}
+        TagSpecifications:
+          - ResourceType: volume
+            Tags:
+              - {Key: Lab, Value: individual}
+              - {Key: LabId, Value: !Ref LabId}
+              - {Key: OwnershipToken, Value: !Ref OwnershipToken}
+        UserData:
+          Fn::Base64: |
+            #!/bin/bash
+            set -euxo pipefail
+            test -f /var/lib/timecapsule-image-ready
+            postgresql-setup --initdb
+            systemctl enable --now postgresql
+            runuser -u postgres -- createuser ec2-user
+            runuser -u postgres -- createdb --owner=ec2-user timecapsule
+            systemctl enable --now timecapsule-demo
+  ReleaseGroup:
+    Type: AWS::AutoScaling::AutoScalingGroup
+    Condition: Release
+    DependsOn: [DefaultRoute, RouteAssociation, KmsPolicy]
+    Metadata:
+      com.aws.cloudformation.Context:
+        why: Release the AMI through Auto Scaling as required by the coursework.
+        must: Use one temporary host with only synthetic data.
+    Properties:
+      MinSize: '1'
+      MaxSize: '1'
+      DesiredCapacity: '1'
+      VPCZoneIdentifier: [!Ref PublicSubnet]
+      LaunchTemplate:
+        LaunchTemplateId: !Ref Launch
+        Version: !GetAtt Launch.LatestVersionNumber
+      Tags:
+        - {Key: Name, Value: !Sub '${AWS::StackName}-app', PropagateAtLaunch: true}
+        - {Key: Lab, Value: individual, PropagateAtLaunch: true}
+        - {Key: LabId, Value: !Ref LabId, PropagateAtLaunch: true}
+        - {Key: OwnershipToken, Value: !Ref OwnershipToken, PropagateAtLaunch: true}
+Outputs:
+  Bucket:
+    Value: !Ref Artifact
+  KeyArn:
+    Value: !GetAtt MessageKey.Arn
+  BuilderId:
+    Condition: Build
+    Value: !Ref Builder
+  GroupName:
+    Condition: Release
+    Value: !Ref ReleaseGroup
