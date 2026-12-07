@@ -1,0 +1,18 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["kms:Encrypt", "kms:Decrypt"],
+      "Resource": "${CAPSULE_KMS_KEY_ARN}",
+      "Condition": {
+        "StringEquals": {
+          "kms:EncryptionContext:Purpose": "timecapsule-message"
+        },
+        "Null": {
+          "kms:EncryptionContext:CapsuleId": "false"
+        }
+      }
+    }
+  ]
+}
