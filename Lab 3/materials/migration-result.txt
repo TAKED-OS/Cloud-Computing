@@ -1,0 +1,7 @@
+Inside DNS: 10.33.10.247    STREAM db.timecapsule.internal
+127.0.0.1: users, capsules, attachment
+2|1|lab3-note.txt
+db.timecapsule.internal: users, capsules, attachment
+Removed "/etc/systemd/system/multi-user.target.wants/postgresql.service".
+2|1|lab3-note.txt
+{"status":"ok","db":"ok","hostname":"ip-10-33-0-62.eu-central-1.compute.internal"}611bb5f3789da4d630b6ef6a41b24663536acc549f7d05ceddda5c5b97d32281  storage/uploads/lab3-note.txt

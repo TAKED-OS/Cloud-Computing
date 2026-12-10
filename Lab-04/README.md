@@ -1,7 +1,5 @@
 # Лабораторная работа №4. Amazon S3
 
-[Копия в репозитории приложения](https://github.com/cloudstudent-cloud/timecapsule/blob/main/docs/lab4/README.md)
-
 **Студент:** Мартынюк Петр  
 **Группа:** IA2404  
 **Специальность:** Informatică aplicată  
@@ -18,6 +16,8 @@
 ограничить доступ HTTPS, проверить версии, настроить lifecycle и временный доступ
 через подписанные URL. Для работы создан отдельный учебный бакет
 `timecapsule-dev-uploads-cloudstudent-basic-20261118`. Ранее существовавшие ресурсы не использовались для опытов.
+
+[Basic](#basic) · [Advanced](#advanced) · [Сверка с Moodle](#сверка-с-moodle) · [ADR](#архитектурное-решение) · [Код и результаты](#реализация-и-результаты)
 
 ## Basic
 
@@ -40,7 +40,11 @@
 
 ![Обязательные теги учебного бакета](images/01-bucket-tags.png)
 
+*Обязательные теги учебного бакета.*
+
 ![Успешная загрузка картинки и PDF](images/01-upload.png)
+
+*Успешная загрузка картинки и PDF.*
 
 У картинки проверены следующие свойства:
 
@@ -54,9 +58,13 @@
 
 ![Свойства картинки, шифрование и метаданные](images/01-image-properties.png)
 
+*Свойства картинки, шифрование и метаданные.*
+
 Открытие обычного Object URL вернуло **HTTP 403, AccessDenied**.
 
 ![Отказ при анонимном открытии обычного URL](images/01-anonymous-denied.png)
+
+*Отказ при анонимном открытии обычного URL.*
 
 #### Контрольные вопросы
 
@@ -90,6 +98,8 @@ aws s3 ls s3://$BUCKET --recursive
 
 ![Три способа просмотра содержимого](images/02-ls.png)
 
+*Три способа просмотра содержимого.*
+
 Метаданные прочитаны без скачивания содержимого:
 
 ```bash
@@ -104,6 +114,8 @@ aws s3 rm s3://$BUCKET/uploads/2026/10/report-2.txt
 последующий `ListObjectsV2` с его точным префиксом не вернул объектов.
 
 ![Метаданные, скачивание и контролируемое удаление](images/02-head-download-delete.png)
+
+*Метаданные, скачивание и контролируемое удаление.*
 
 #### Контрольные вопросы
 
@@ -134,6 +146,8 @@ aws s3 rm s3://$BUCKET/uploads/2026/10/report-2.txt
 
 ![Политика и настройки публичного доступа](images/03-https-policy.png)
 
+*Политика и настройки публичного доступа.*
+
 ```bash
 aws s3 ls s3://$BUCKET/uploads/
 aws s3 ls s3://$BUCKET/uploads/ --endpoint-url http://s3.eu-central-1.amazonaws.com
@@ -143,6 +157,8 @@ HTTPS-запрос успешно показал список. HTTP-запрос
 `ListObjectsV2` с пояснением `explicit deny in a resource-based policy`.
 
 ![Результаты HTTPS и HTTP](images/03-https-http.png)
+
+*Результаты HTTPS и HTTP.*
 
 #### Контрольные вопросы
 
@@ -157,11 +173,15 @@ Bucket Versioning ранее загруженные объекты остали�
 
 ![Версии объектов после включения versioning](images/04-null-versions.png)
 
+*Версии объектов после включения versioning.*
+
 Создан `uploads/notes.txt` с текстом v1, затем под тем же ключом загружен v2.
 При выключенном Show versions удалён текущий объект: появился Delete marker,
 обе версии сохранились.
 
 ![Маркер удаления и две сохранённые версии](images/04-delete-marker.png)
+
+*Маркер удаления и две сохранённые версии.*
 
 | Этап | VersionId | Результат |
 |---|---|---|
@@ -173,15 +193,21 @@ Bucket Versioning ранее загруженные объекты остали�
 
 ![Объект восстановлен, обе версии видны](images/04-restored-v2.png)
 
+*Объект восстановлен, обе версии видны.*
+
 Затем окончательно удалена только v2. Консоль потребовала подтверждение
 `permanently delete`, отличающееся от обычного `delete`.
 
 ![Подтверждение окончательного удаления v2](images/04-permanent-confirm.png)
 
+*Подтверждение окончательного удаления v2.*
+
 Повторные `ListObjectVersions` и `GetObject` подтвердили единственную версию v1,
 текст `v1`, отсутствие v2 и маркера удаления.
 
 ![Откат к единственной версии v1](images/04-rollback-v1.png)
+
+*Откат к единственной версии v1.*
 
 #### Контрольные вопросы
 
@@ -207,6 +233,8 @@ Bucket Versioning ранее загруженные объекты остали�
 
 ![Параметры и схема lifecycle перед сохранением](images/05-lifecycle-review.png)
 
+*Параметры и схема lifecycle перед сохранением.*
+
 На полном скриншоте поле срока multipart частично перекрыто закреплённой панелью.
 Сохранённый ответ `GetBucketLifecycleConfiguration` подтверждает его значение:
 
@@ -215,6 +243,8 @@ Bucket Versioning ранее загруженные объекты остали�
 ```
 
 ![Сохранённое правило](images/05-lifecycle-saved.png)
+
+*Сохранённое правило.*
 
 #### Контрольные вопросы
 
@@ -231,12 +261,16 @@ Bucket Versioning ранее загруженные объекты остали�
 
 ![Настройка пятиминутной ссылки в консоли](images/06-console-5min.png)
 
+*Настройка пятиминутной ссылки в консоли.*
+
 Ссылка открыта в приватном окне Opera вручную; успешное открытие подтверждено студентом.
 На доступной странице изображения дополнительно проверены загрузка и естественный
 размер 320×180; сохранён реальный скриншот содержимого без адресной строки.
 Этот кадр подтверждает загрузку изображения, но сам по себе не показывает приватный режим окна.
 
 ![Изображение, открытое по подписанной ссылке](images/06-console-image-opened.png)
+
+*Изображение, открытое по подписанной ссылке.*
 
 В CloudShell создана отдельная CLI-ссылка на `uploads/photo.txt`:
 
@@ -252,10 +286,14 @@ HTTP-клиентом Python в CloudShell; результаты показан�
 
 ![Успешный GET и отказ после подмены ключа](images/06-cli-valid-tampered.png)
 
+*Успешный GET и отказ после подмены ключа.*
+
 Через **150 секунд** после создания выполнен GET по той же исходной ссылке.
 S3 вернул **HTTP 403, AccessDenied**, сообщение **Request has expired**.
 
 ![Отказ после истечения 120-секундной ссылки](images/06-cli-expired.png)
+
+*Отказ после истечения 120-секундной ссылки.*
 
 #### Контрольные вопросы
 
@@ -284,6 +322,8 @@ test ! -e ~/lab4 && echo "Lab4 temporary files removed successfully"
 Учебный S3-бакет этой очисткой не затрагивался.
 
 ![Подтверждение удаления временной папки CloudShell](images/07-cloudshell-cleanup.png)
+
+*Подтверждение удаления временной папки CloudShell.*
 
 Бакет сохранён для проверки отчёта. В нём восемь текущих объектов, включая два
 нулевых маркера папок; `notes.txt` содержит v1. `report-2.txt`, учебная v2 и
@@ -411,7 +451,7 @@ flowchart LR
 | `delete-current` | Разрешение | 0 |
 | `insecure` | Отказ | 254 |
 
-При повторной проверке в подвале появилась подпись `Files: Amazon S3`. Где фактически хранились вложения, видно по объектам в консоли S3 и результату скачивания без локальной папки. [Интерфейс после обновления подписи](../Lab-06/images/edge-alb-node-1.png)
+При повторной проверке в подвале появилась подпись `Files: Amazon S3`. Где фактически хранились вложения, видно по объектам в консоли S3 и результату скачивания без локальной папки. [Интерфейс после обновления подписи](images/edge-alb-node-1.png)
 
 ### Вложения в консоли S3
 
@@ -419,7 +459,11 @@ flowchart LR
 
 ![Сохранённые объекты uploads в учебном бакете](images/s3-uploads-retained.png)
 
+*Сохранённые объекты uploads в учебном бакете.*
+
 ![Версия тестового PDF и метка удаления](images/s3-pdf-delete-marker.png)
+
+*Версия тестового PDF и метка удаления.*
 
 ### Перенос файлов в S3
 
@@ -436,11 +480,21 @@ upload: storage/uploads/lab3-note.txt to s3://timecapsule-lab4-advanced-0da6faa6
 
 ### Модуль хранения и проверка без локальной папки
 
-Модуль сохраняет файлы через `PutObject`, удаляет через `DeleteObject` и перенаправляет скачивание на подписанный `GetObject` со сроком пять минут. Сохранил исходник отдельным приложением к отчёту. [Исходник PHP](advanced-evidence/storage.php)
+Модуль сохраняет файлы через `PutObject`, удаляет через `DeleteObject` и перенаправляет скачивание на подписанный `GetObject` со сроком пять минут. Сохранил исходник отдельным приложением к отчёту. [Исходник PHP](#реализация-и-результаты)
 
 После удаления локальной папки проверка вернула `local_uploads_directory_absent`. Скачивание через приложение вернуло `200 image/png 68`: HTTP 200, тип `image/png`, размер 68 байт.
 
-[ADR-0003](advanced-evidence/ADR-0003.md)
+[ADR-0003](#архитектурное-решение)
+
+### Вопросы для защиты Advanced
+
+**Как проходит скачивание файла?** Браузер обращается к приложению с сессией. Приложение проверяет доступ пользователя к капсуле, подписывает GetObject от имени роли EC2 и перенаправляет браузер в S3. S3 проверяет подпись, срок и права подписавшей роли.
+
+**Что защищает прямой адрес объекта?** Block Public Access и закрытая политика бакета запрещают анонимное чтение. Подписанный URL временно даёт доступ к заданной операции и ключу. Изменение ключа нарушает подпись, а после истечения срока запрос отклоняется. До истечения срока ссылкой может воспользоваться любой, кто её получил.
+
+**Зачем подписывать ссылку?** После проверки пользователя приложение выдаёт ограниченный по времени доступ к одному объекту. S3 передаёт файл напрямую, и серверу PHP не нужно проксировать его содержимое.
+
+**Как пережить потерю eu-central-1?** Завести версионированный бакет в другом регионе, настроить Cross-Region Replication и проверить чтение из второго региона. Для старых объектов потребуется отдельная репликация. Приложение должно переключать выдачу ссылок на резервный бакет. Для работы всего сервиса также нужна резервная копия метаданных капсул и процедура переключения приложения. [Требования S3 Replication](https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication-requirements.html)
 
 ## Вывод
 
@@ -454,3 +508,123 @@ upload: storage/uploads/lab3-note.txt to s3://timecapsule-lab4-advanced-0da6faa6
 - [Версионирование S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html)
 - [Примеры lifecycle](https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-configuration-examples.html)
 - [Подписанные URL](https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html)
+
+## Сверка с Moodle
+
+| Пункты | Доказательства и ограничения |
+| --- | --- |
+| 1–6 | Есть настройки бакета, команды CLI, запрет HTTP, версии объекта, жизненный цикл и ответы на испорченную и просроченную ссылки. |
+| 7–8 | Есть политика, проверка тестовой роли и таблица разрешений. |
+| 9–10 | Приведены результаты тестовой роли и aws s3 sync. Отдельный комплект вывода STS и двух команд aws s3 ls именно с app-server не подтверждён. |
+| 11–13 | Включены исходник модуля, консоль S3, скачивание без локальной папки и статусы 403/404. Basic содержит проверку просроченной ссылки AWS CLI. Снимок адресной строки со ссылкой из приложения и ответ после истечения именно этой ссылки не подтверждены. |
+
+## Архитектурное решение
+
+<details>
+<summary>ADR-0003. Хранение вложений</summary>
+
+### Контекст
+
+После ЛР3 PostgreSQL размещалась в приватной подсети, а вложения оставались на диске app-server. Замена этого сервера могла привести к потере файлов.
+
+### Решение
+
+Хранить вложения в приватном бакете S3 с версионированием. PHP получает временные полномочия из роли EC2. При скачивании приложение выдаёт подписанную ссылку на пять минут.
+
+### Альтернативы
+
+- Локальный диск прост в настройке. Вложения необходимо переносить при замене сервера.
+- Общая файловая система сохраняет привычный файловый интерфейс. Для приложения с тремя операциями требуется управление дополнительным сервисом и сетевым доступом.
+- S3 хранит объекты независимо от app-server. Приложению нужно формировать ключи и подписанные ссылки.
+
+### Последствия
+
+Файлы хранятся отдельно от экземпляров, поэтому можно заменить app-server, сохранив объекты и строки PostgreSQL. Роль ограничена ключами uploads/. Запросы, объекты и старые версии учитываются в стоимости S3.
+
+```mermaid
+flowchart LR
+  Client[Браузер] -->|Запрос вложения| App[EC2 и роль приложения]
+  App -->|Метаданные капсулы| DB[(Приватная PostgreSQL)]
+  App -->|PUT и DELETE uploads/| S3[(S3 Frankfurt, uploads/)]
+  App -->|302: подписанный URL| Client
+  Client -->|HTTPS GET| S3
+```
+
+</details>
+
+[Файл ADR-0003.md](materials/ADR-0003.md)
+
+## Реализация и результаты
+
+<details>
+<summary>Модуль хранения вложений</summary>
+
+```php
+<?php
+
+use Aws\S3\S3Client;
+
+function storage_s3(): S3Client
+{
+    static $client = null;
+    return $client ??= new S3Client([
+        'version' => 'latest',
+        'region' => config('AWS_REGION', 'eu-central-1'),
+    ]);
+}
+
+function storage_save(array $uploadedFile, string $extension): string
+{
+    $path = $uploadedFile['tmp_name'];
+    if (!is_uploaded_file($path)) {
+        throw new RuntimeException('Missing uploaded file.');
+    }
+
+    $name = bin2hex(random_bytes(16)) . '.' . $extension;
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path) ?: 'application/octet-stream';
+    storage_s3()->putObject([
+        'Bucket' => config('S3_BUCKET'),
+        'Key' => 'uploads/' . $name,
+        'SourceFile' => $path,
+        'ContentType' => $mime,
+    ]);
+    return $name;
+}
+
+function storage_delete(?string $storedName): void
+{
+    if ($storedName === null || $storedName === '') {
+        return;
+    }
+
+    storage_s3()->deleteObject([
+        'Bucket' => config('S3_BUCKET'),
+        'Key' => 'uploads/' . basename($storedName),
+    ]);
+}
+
+function storage_stream(string $storedName, string $mime, string $downloadName, string $disposition): void
+{
+    $asciiName = preg_replace('/[^A-Za-z0-9._ -]/', '_', $downloadName);
+    $contentDisposition = sprintf(
+        "%s; filename=\"%s\"; filename*=UTF-8''%s",
+        $disposition,
+        $asciiName,
+        rawurlencode($downloadName)
+    );
+    $client = storage_s3();
+    $command = $client->getCommand('GetObject', [
+        'Bucket' => config('S3_BUCKET'),
+        'Key' => 'uploads/' . basename($storedName),
+        'ResponseContentType' => $mime,
+        'ResponseContentDisposition' => $contentDisposition,
+    ]);
+    $request = $client->createPresignedRequest($command, '+5 minutes');
+    header('Cache-Control: private, no-store');
+    header('Location: ' . (string) $request->getUri(), true, 302);
+}
+```
+
+</details>
+
+[Файл storage.php](materials/storage.php)

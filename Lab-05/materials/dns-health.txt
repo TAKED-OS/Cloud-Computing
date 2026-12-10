@@ -1,0 +1,2 @@
+10.33.11.147    lab5flow-5a94dabbd.c5acggmgob1x.eu-central-1.rds.amazonaws.com db.timecapsule.internal
+{"status":"ok","db":"ok","hostname":"ip-10-33-0-62.eu-central-1.compute.internal"}
